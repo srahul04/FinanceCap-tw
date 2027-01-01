@@ -1,0 +1,167 @@
+<div align="center">
+
+# FinanceCap-tw
+
+**Taiwan Stock-Futures Arbitrage Terminal, Basis Monitor & Strategy Simulation Suite**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://finance-cap-tw.vercel.app/)
+[![CI](https://github.com/srahul04/FinanceCap-tw/actions/workflows/ci.yml/badge.svg)](https://github.com/srahul04/FinanceCap-tw/actions/workflows/ci.yml)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](./Dockerfile)
+
+*Re-created by **Rahul Sangaramahalingam***
+
+</div>
+
+---
+
+## Important Links
+
+| Live App | Source Code | CI Builds | Open Data APIs | Chart Library |
+| :---: | :---: | :---: | :---: | :---: |
+| [Vercel](https://finance-cap-tw.vercel.app/) | [GitHub](https://github.com/srahul04/FinanceCap-tw) | [Actions](https://github.com/srahul04/FinanceCap-tw/actions) | [TWSE](https://openapi.twse.com.tw/) · [TAIFEX](https://openapi.taifex.com.tw/) | [TradingView](https://tradingview.github.io/lightweight-charts/) |
+
+---
+
+## Overview
+
+**FinanceCap-tw** is an independent, bilingual (`繁體中文` / `English`) web re-engineering of a 3-module Taiwan stock-futures arbitrage workstation originally tied to Windows [Capital Securities SKCOM](https://www.capital.com.tw/).
+
+It does **not** predict stock prices. It computes real-time executable spread profit after fees and taxes across **30 Taiwan equities & single-stock futures**, enforces risk controls, and simulates rule-based futures strategies safely inside a browser without requiring brokerage API keys.
+
+---
+
+## Interface Preview
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./docs/screenshots/01-arb-terminal-en.png" alt="Arbitrage Terminal (English)" />
+      <br /><sub><b>Arb Terminal (EN):</b> 30-stock scanner, executable basis, F-F* gap, margin & daily loss cap.</sub>
+    </td>
+    <td width="50%">
+      <img src="./docs/screenshots/02-arb-terminal-zh.png" alt="Arbitrage Terminal (Traditional Chinese)" />
+      <br /><sub><b>Arb Terminal (繁中):</b> Instant Traditional Chinese toggle matching Taiwan brokerage terms.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="./docs/screenshots/03-strategy-sim.png" alt="Strategy Simulator" />
+      <br /><sub><b>Strategy Sim (SIM ONLY):</b> Live TMF00 1-min candlesticks, event log & CSV backtester.</sub>
+    </td>
+    <td width="50%">
+      <img src="./docs/screenshots/04-login.png" alt="Brokerage Login Demo" />
+      <br /><sub><b>Login Demo:</b> Clean brokerage sign-in UX with password rules & cert lookup mock.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Key Features
+
+- **Arb Terminal ([`/`](https://finance-cap-tw.vercel.app/)):** Executable bid/ask basis (`可成交價差`), cost-of-carry fair value (`F*`), sortable columns, sector filters, **Contract Detail Drawer** (full TWD fee/tax waterfall), daily loss circuit breaker, Kill Switch, and manual `SIM` order blotter.
+- **Market Watch ([`/market`](https://finance-cap-tw.vercel.app/market)):** Spot vs. futures comparison (standard `2,000`-share & mini `100`-share contracts), DTE, OI, volume, `停券` short-halt flags, shareholder meetings, and sparklines.
+- **Strategy Simulator ([`/strategy`](https://finance-cap-tw.vercel.app/strategy)):** Strictly **`SIM ONLY`**. Live `TMF00` candles, rule-based strategies (`trend_v12`, `ma_cross_demo`), CSV backtester, equity curve, Sharpe/Sortino proxies, parameter sweep grid, and CSV export.
+- **Architecture ([`/architecture`](https://finance-cap-tw.vercel.app/architecture)):** Interactive 5-node pipeline mapping data, views, and Windows security specifications.
+- **TWSE + TAIFEX EOD Sync (`/api/market-seed`):** Cached parallel fetch from official spot & futures daily settlement snapshots with automatic fallback to `SIM-ENGINE`.
+
+---
+
+## Benchmark: Capital SKCOM vs. Public Open Data
+
+> Public exchange Open Data is **not** a replacement for Capital SKCOM. Exchange APIs provide **end-of-day (EOD) snapshots**, while SKCOM provides **sub-second live ticks, 5-level order books, and real execution**.
+
+**TABLE I**  
+*Operational Comparison of Market-Data and Execution Backends*
+
+| Parameter | Capital SKCOM (`SKCOM.dll`)<sup>a</sup> | TWSE + TAIFEX Open Data<sup>b</sup> | Built-In `SIM-ENGINE`<sup>c</sup> |
+| :--- | :---: | :---: | :---: |
+| **Primary Role** | Live trading & intraday feed | Daily EOD price & OI seeding | Real-time simulated stream |
+| **Update Rate** | Push tick (~50 to 300 ms) | Daily EOD (cached 3,600 s) | 2.4 s client interval |
+| **Order-Book Depth** | 5-level bid/ask (`五檔`) | None (OHLC / settlement) | Synthetic top-of-book |
+| **Live Basis Stream** | Yes (paired spot + futures) | No (daily close/settlement) | Yes (simulated pairs) |
+| **Order Execution** | Live routing + callbacks | Read-only | SIM manual confirm |
+| **Runtime** | Windows + COM + `.pfx` CA | Serverless HTTP ([Vercel](https://finance-cap-tw.vercel.app/)) | Any modern browser |
+| **Cost / Auth** | Brokerage account + API | Free, no API key | Free, no API key |
+| **Typical Latency** | 50 to 300 ms | 250 to 900 ms (cold EOD) | < 1 ms (in-memory) |
+
+<sub><sup>a</sup>Capital Securities Windows COM reference figures. <sup>b</sup>Measured via <code>/api/market-seed</code> querying <a href="https://openapi.twse.com.tw/">TWSE OpenAPI</a> and <a href="https://openapi.taifex.com.tw/">TAIFEX OpenAPI</a> in parallel (5 s timeout). <sup>c</sup>Client-side simulation in <code>src/store/useAppStore.ts</code>.</sub>
+
+---
+
+## Security & Production Audit
+
+| ID | Control | Status | Summary |
+| :-: | :--- | :---: | :--- |
+| S-01 | Hide API keys | 🟢 Pass | Zero secrets in repo or client bundle; server-side public fetch only. |
+| S-02 | Passwords off GitHub | 🟢 Pass | Private notes & reference images moved to gitignored `reference/`. |
+| S-03 | Lock admin routes | 🟢 Pass | No admin panel; `LIVE` mode locked behind `--skcom-check`. |
+| S-04 | Proper login | 🟡 Scope | `/login` demonstrates brokerage UX only; real auth requires Windows SKCOM + CA cert. |
+| S-05 | Per-user data isolation | 🟢 Pass | Simulation state stored strictly in browser `localStorage`. |
+| S-06 | Input validation | 🟢 Pass | Bounded lots (`1-50`), loss cap (`5k-500k`), finite CSV parsing, live password rules. |
+| S-07 | Rate limiting | 🟢 Pass | Per-IP limiter on `/api/market-seed` (`20 req / 60 s`, HTTP `429`). |
+| S-08 | HTTPS everywhere | 🟢 Pass | TLS via [Vercel](https://finance-cap-tw.vercel.app/) + `HSTS` preload header. |
+| S-09 | Password encryption | 🟢 Spec | No real passwords stored; Windows companion specifies DPAPI (`CryptProtectData`). |
+| S-10 | Lock down database | 🟢 Pass | No exposed DB or `service_role` key; RLS required if [Supabase](https://supabase.com/) is added. |
+| S-11 | Daily backups | 🟡 Scope | One-click CSV export available; automated DB backups apply in v2. |
+| S-12 | Debug mode off | 🟢 Pass | `poweredByHeader: false`, production build (`NODE_ENV=production`). |
+| S-13 | Hide internal errors | 🟢 Pass | Sanitized JSON errors; zero stack traces leaked. |
+| S-14 | Package hygiene | 🟡 Track | Core stack current (`next@15.5`, `react@19.3`, `ts@5.9`); Recharts v2 to v3 tracked. |
+| S-15 | Remove unused code | 🟢 Pass | Clean modular layout under `src/`. |
+| S-16 | Headers & CI check | 🟢 Pass | `HSTS`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, [GitHub Actions CI](https://github.com/srahul04/FinanceCap-tw/actions). |
+
+---
+
+## Project Structure
+
+```text
+FinanceCap-tw/
+├── src/
+│   ├── app/
+│   │   ├── page.tsx                 # Arb Terminal (:8767)
+│   │   ├── market/page.tsx          # Market Watch (:8766)
+│   │   ├── strategy/page.tsx        # Strategy Sim & Backtester (:8768)
+│   │   ├── architecture/page.tsx    # Interactive Architecture View
+│   │   ├── login/page.tsx           # Brokerage Login Demo
+│   │   └── api/market-seed/route.ts # Cached TWSE + TAIFEX EOD Proxy
+│   ├── components/                  # AppShell, CandlestickChart, HoldButton, Modals
+│   ├── lib/                         # Basis math, fee waterfall, 30-stock dataset, i18n
+│   ├── store/                       # Zustand live simulation store
+│   └── types/                       # Shared TypeScript interfaces
+├── tests/math.test.ts               # Vitest unit tests
+├── docs/screenshots/                # README preview screenshots (4 max)
+├── Dockerfile & docker-compose.yml  # Standalone production container
+└── .github/workflows/ci.yml         # Automated test, typecheck & build CI
+```
+
+---
+
+## Quick Start & Docker
+
+**Local Development**
+```bash
+git clone https://github.com/srahul04/FinanceCap-tw.git
+cd FinanceCap-tw
+npm install && npm test && npm run dev
+```
+
+**Docker**
+```bash
+docker compose up --build
+```
+Open `http://localhost:3000`.
+
+---
+
+## Limitations & Future Scope
+
+- **Missing by design:** Live `SKCOM.dll` feed, real Windows DPAPI / Certificate Store inspection, startup Watchdog, and live order routing.
+- **Future scope:** Local Windows COM bridge (or SinoPac Shioaji adapter), 5-level order-book depth/legging risk, calendar-spread (`01` vs. `02`) scanner, and optional [Supabase](https://supabase.com/) persistence.
+
+---
+
+<div align="center">
+  <sub>© 2027 Rahul Sangaramahalingam · Re-created for Educational Simulation Only</sub>
+</div>
