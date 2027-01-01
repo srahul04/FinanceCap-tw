@@ -1,0 +1,257 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import { Moon, Shield, Sun } from "lucide-react";
+import { useAppStore } from "@/store/useAppStore";
+import { t } from "@/lib/i18n";
+import { SecurityModal } from "./SecurityModal";
+import { FloatingSelectionToolbar } from "./FloatingSelectionToolbar";
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const {
+    lang,
+    theme,
+    scenario,
+    killSwitch,
+    setLang,
+    setTheme,
+    setScenario,
+    toggleKillSwitch,
+    tickQuotes,
+  } = useAppStore();
+
+  const [mounted, setMounted] = useState(false);
+  const [secOpen, setSecOpen] = useState(false);
+  const [clock, setClock] = useState("13:24:00");
+  const text = t(lang);
+
+  useEffect(() => {
+    setMounted(true);
+    setClock(new Date().toTimeString().slice(0, 8));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      tickQuotes();
+      setClock(new Date().toTimeString().slice(0, 8));
+    }, 2400);
+    return () => clearInterval(id);
+  }, [tickQuotes]);
+
+  // #01 Circular ViewTransition reveal on theme switch
+  const handleThemeToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next = theme === "dark" ? "light" : "dark";
+    const x = e.clientX;
+    const y = e.clientY;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTheme(next);
+      return;
+    }
+
+    const transition = doc.startViewTransition(() => {
+      document.documentElement.classList.toggle("dark", next === "dark");
+      setTheme(next);
+    });
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 450,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    });
+  };
+
+  const navItems = [
+    { href: "/", label: text.navArb, port: "8767" },
+    { href: "/market", label: text.navMarket, port: "8766" },
+    { href: "/strategy", label: text.navStrategy, port: "8768" },
+    { href: "/architecture", label: text.navArch, port: "SPEC" },
+    { href: "/login", label: lang === "zh" ? "登入" : "Login", port: "DEMO" },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Top Symmetrical Hairline Header */}
+      <header
+        className="sticky top-0 z-40 border-b backdrop-blur-md"
+        style={{
+          backgroundColor: theme === "dark" ? "rgba(11,14,20,0.88)" : "rgba(248,249,251,0.9)",
+          borderColor: "var(--border)",
+        }}
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
+          {/* Left: Brand & Mode */}
+          <div className="flex items-center gap-4 min-w-0">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <span
+                className="w-2 h-2 rounded-full live-dot"
+                style={{ backgroundColor: killSwitch ? "var(--down)" : "var(--up)" }}
+              />
+              <span className="font-semibold text-sm tracking-tight">{text.brand}</span>
+            </Link>
+
+            <span className="hidden md:inline-block h-4 w-[1px]" style={{ backgroundColor: "var(--border)" }} />
+
+            <div className="hidden md:flex items-center gap-2 text-xs num">
+              <span style={{ color: "var(--up)" }}>● {text.simMode}</span>
+              <span style={{ color: "var(--fg-subtle)" }}>/</span>
+              <span style={{ color: "var(--down)" }}>{text.liveLocked}</span>
+            </div>
+          </div>
+
+          {/* Right: Language (CH/EN ONLY), Theme, Cert Check, Kill Switch */}
+          <div className="flex items-center gap-2 sm:gap-3 text-xs">
+            <span className="hidden lg:inline num" style={{ color: "var(--fg-subtle)" }}>
+              {mounted ? clock : "13:24:00"}
+            </span>
+
+            <select
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value as typeof scenario)}
+              aria-label={text.scenarioLabel}
+              className="hidden sm:block px-2.5 py-1 border bg-transparent text-xs outline-none cursor-pointer"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <option value="normal">{text.scenNormal}</option>
+              <option value="vol">{text.scenVol}</option>
+              <option value="squeeze">{text.scenSqueeze}</option>
+              <option value="dup">{text.scenDup}</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+              className="px-2.5 py-1 border font-medium transition-colors"
+              style={{ borderColor: "var(--border)" }}
+            >
+              {lang === "zh" ? "EN" : "繁中"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleThemeToggle}
+              aria-label="Toggle theme"
+              className="p-1.5 border transition-transform duration-300"
+              style={{
+                borderColor: "var(--border)",
+                transform: theme === "dark" ? "rotate(0deg)" : "rotate(180deg)",
+              }}
+            >
+              {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSecOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 border font-medium transition-colors"
+              style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+            >
+              <Shield size={13} />
+              <span>{text.certCheck}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleKillSwitch}
+              className="px-3 py-1 font-medium border transition-colors"
+              style={{
+                borderColor: killSwitch ? "var(--down)" : "var(--border-strong)",
+                backgroundColor: killSwitch ? "var(--down)" : "transparent",
+                color: killSwitch ? "#ffffff" : "var(--down)",
+              }}
+            >
+              {killSwitch ? text.resume : text.killSwitch}
+            </button>
+          </div>
+        </div>
+
+        {/* Symmetrical Hairline Sub-Navigation */}
+        <nav className="border-t" style={{ borderColor: "var(--border)" }}>
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex items-center justify-between overflow-x-auto">
+            <div className="flex items-center gap-6">
+              {navItems.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="relative py-2.5 text-xs font-medium whitespace-nowrap flex items-center gap-2 transition-colors"
+                    style={{ color: active ? "var(--fg)" : "var(--fg-muted)" }}
+                  >
+                    <span>{item.label}</span>
+                    <span className="num text-[10px]" style={{ color: "var(--fg-subtle)" }}>
+                      {item.port}
+                    </span>
+                    {active && (
+                      <motion.span
+                        layoutId="activeNavUnderline"
+                        transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                        className="absolute bottom-0 left-0 right-0 h-[2px]"
+                        style={{ backgroundColor: "var(--accent)" }}
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:flex items-center gap-4 text-[11px] num" style={{ color: "var(--fg-subtle)" }}>
+              <span>{text.feedLabel}: SIM-ENGINE</span>
+              <span>{text.settlement}: 2027-01-20</span>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      {/* Main Fluid Open Canvas */}
+      <motion.main
+        key={pathname}
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 py-6"
+      >
+        {children}
+      </motion.main>
+
+      {/* Minimal Footer */}
+      <footer
+        className="border-t py-4 text-[11px]"
+        style={{ borderColor: "var(--border)", color: "var(--fg-subtle)" }}
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex flex-wrap items-center justify-between gap-2">
+          <span>FinanceCap · Taiwan Stock–Futures Arbitrage &amp; Simulation Suite</span>
+          <span className="num">SIM ONLY · No LIVE execution enabled</span>
+        </div>
+      </footer>
+
+      <FloatingSelectionToolbar />
+      <SecurityModal open={secOpen} onClose={() => setSecOpen(false)} />
+    </div>
+  );
+}
