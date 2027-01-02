@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Moon, Shield, Sun } from "lucide-react";
+import { Check, ChevronDown, Moon, Shield, Sun } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 import { t } from "@/lib/i18n";
 import { SecurityModal } from "./SecurityModal";
@@ -26,8 +26,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [mounted, setMounted] = useState(false);
   const [secOpen, setSecOpen] = useState(false);
+  const [scenOpen, setScenOpen] = useState(false);
+  const scenRef = useRef<HTMLDivElement | null>(null);
   const [clock, setClock] = useState("13:24:00");
   const text = t(lang);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (scenRef.current && !scenRef.current.contains(e.target as Node)) {
+        setScenOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setScenOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const scenarioOptions: Array<{ value: typeof scenario; label: string }> = [
+    { value: "normal", label: text.scenNormal },
+    { value: "vol", label: text.scenVol },
+    { value: "squeeze", label: text.scenSqueeze },
+    { value: "dup", label: text.scenDup },
+  ];
+  const activeScenarioLabel =
+    scenarioOptions.find((o) => o.value === scenario)?.label ?? text.scenNormal;
 
   useEffect(() => {
     setMounted(true);
@@ -130,22 +158,66 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {mounted ? clock : "13:24:00"}
             </span>
 
-            <select
-              value={scenario}
-              onChange={(e) => setScenario(e.target.value as typeof scenario)}
-              aria-label={text.scenarioLabel}
-              className="hidden sm:block px-2.5 py-1 border text-xs outline-none cursor-pointer"
-              style={{
-                borderColor: scenario !== "normal" ? "var(--warn)" : "var(--border)",
-                backgroundColor: "var(--surface)",
-                color: "var(--fg)",
-              }}
-            >
-              <option value="normal">{text.scenNormal}</option>
-              <option value="vol">{text.scenVol}</option>
-              <option value="squeeze">{text.scenSqueeze}</option>
-              <option value="dup">{text.scenDup}</option>
-            </select>
+            {/* Custom themed Scenario dropdown (100% readable in Dark & Light) */}
+            <div ref={scenRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setScenOpen((v) => !v)}
+                aria-expanded={scenOpen}
+                aria-label={text.scenarioLabel}
+                className="inline-flex items-center justify-between gap-2 min-w-[140px] px-2.5 py-1 border text-xs font-medium transition-colors"
+                style={{
+                  borderColor: scenario !== "normal" ? "var(--warn)" : "var(--border)",
+                  backgroundColor: "var(--surface)",
+                  color: "var(--fg)",
+                }}
+              >
+                <span className="truncate">{activeScenarioLabel}</span>
+                <ChevronDown
+                  size={13}
+                  className="shrink-0 transition-transform duration-150"
+                  style={{
+                    color: "var(--fg-muted)",
+                    transform: scenOpen ? "rotate(180deg)" : "rotate(0deg)",
+                  }}
+                />
+              </button>
+
+              {scenOpen && (
+                <div
+                  role="listbox"
+                  className="absolute right-0 mt-1 w-48 border shadow-lg z-50 py-1"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border-strong)",
+                  }}
+                >
+                  {scenarioOptions.map((opt) => {
+                    const active = opt.value === scenario;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          setScenario(opt.value);
+                          setScenOpen(false);
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[var(--surface-subtle)] transition-colors"
+                        style={{
+                          color: active ? "var(--accent)" : "var(--fg)",
+                          fontWeight: active ? 600 : 400,
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                        {active && <Check size={13} style={{ color: "var(--accent)" }} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
