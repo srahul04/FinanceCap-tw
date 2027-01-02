@@ -1,0 +1,32 @@
+{
+  "name": "financecap-desktop",
+  "version": "1.0.0",
+  "description": "Desktop wrapper for FinanceCap-tw (Windows .exe & macOS .dmg)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.financecap.tw",
+    "productName": "FinanceCap",
+    "directories": {
+      "output": "dist"
+    },
+    "files": ["main.js", "package.json"],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "FinanceCap-Setup-${version}.exe"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "category": "public.app-category.finance",
+      "artifactName": "FinanceCap-${version}.dmg"
+    }
+  }
+}

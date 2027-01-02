@@ -66,15 +66,15 @@ export default function LoginPage() {
 
             <p className="text-xs leading-relaxed" style={{ color: "var(--fg-muted)" }}>
               {isZh
-                ? "登入後即可檢視您的個人化模擬投資組合（Rahul S）、資金隱私模式與套利終端。"
-                : "Sign in to access your personalized arbitrage simulation account (Rahul S), privacy mode, and portfolio dashboard."}
+                ? "登入以檢視您的模擬投資組合、資金隱私模式與台灣期現價差套利終端。"
+                : "Sign in to access your simulated portfolio, privacy controls, and Taiwan stock-futures arbitrage terminal."}
             </p>
           </div>
 
           <div className="pt-8 space-y-2.5 text-xs" style={{ color: "var(--fg-muted)" }}>
             <div className="flex items-center gap-2">
               <ShieldCheck size={14} style={{ color: "var(--up)" }} />
-              <span>{isZh ? "帳戶代碼：FC-TW-008421" : "Account ID: FC-TW-008421"}</span>
+              <span>{isZh ? "模擬交易環境（安全無風險）" : "Protected simulation environment"}</span>
             </div>
             <div className="flex items-center gap-2">
               <Lock size={14} style={{ color: "var(--accent)" }} />

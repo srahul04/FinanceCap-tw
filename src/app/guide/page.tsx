@@ -201,6 +201,55 @@ export default function GuidePage() {
           </div>
         </div>
       </section>
+
+      {/* Desktop & Mobile Downloads */}
+      <section className="border-t pt-6 space-y-4" style={{ borderColor: "var(--border)" }}>
+        <div>
+          <h2 className="text-sm font-semibold">
+            {isZh ? "下載桌面版與行動版應用程式" : "Download FinanceCap Apps"}
+          </h2>
+          <p className="text-xs mt-1" style={{ color: "var(--fg-muted)" }}>
+            {isZh
+              ? "透過 GitHub Releases 取得 Windows / macOS 安裝檔，或使用瀏覽器安裝 PWA 行動版。"
+              : "Download desktop installers via GitHub Releases, or install the mobile PWA directly from your browser."}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <a
+            href="https://github.com/srahul04/FinanceCap-tw/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border p-4 space-y-1 hover:bg-[var(--surface-subtle)] transition-colors"
+            style={{ borderColor: "var(--border-strong)" }}
+          >
+            <div className="font-semibold">Windows (.exe)</div>
+            <div style={{ color: "var(--fg-muted)" }}>
+              {isZh ? "NSIS 安裝程式 · GitHub Releases" : "NSIS installer via GitHub Releases"}
+            </div>
+          </a>
+
+          <a
+            href="https://github.com/srahul04/FinanceCap-tw/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border p-4 space-y-1 hover:bg-[var(--surface-subtle)] transition-colors"
+            style={{ borderColor: "var(--border-strong)" }}
+          >
+            <div className="font-semibold">macOS (.dmg)</div>
+            <div style={{ color: "var(--fg-muted)" }}>
+              {isZh ? "DMG 映像檔 · GitHub Releases" : "DMG package via GitHub Releases"}
+            </div>
+          </a>
+
+          <div className="border p-4 space-y-1" style={{ borderColor: "var(--border)" }}>
+            <div className="font-semibold">Mobile &amp; Web (PWA)</div>
+            <div style={{ color: "var(--fg-muted)" }}>
+              {isZh ? "點擊頂部「Install App」或 Safari 加入主畫面" : "Use Install App in header or Safari Share"}
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
