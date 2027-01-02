@@ -4,11 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Check, ChevronDown, Moon, Shield, Sun } from "lucide-react";
+import { Activity, BarChart3, Check, ChevronDown, Cpu, GitBranch, LogIn, Moon, Shield, Sun } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 import { t } from "@/lib/i18n";
 import { SecurityModal } from "./SecurityModal";
 import { FloatingSelectionToolbar } from "./FloatingSelectionToolbar";
+import { PwaInstallButton } from "./PwaInstallButton";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -115,11 +116,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const navItems = [
-    { href: "/", label: text.navArb, port: "8767" },
-    { href: "/market", label: text.navMarket, port: "8766" },
-    { href: "/strategy", label: text.navStrategy, port: "8768" },
-    { href: "/architecture", label: text.navArch, port: "SPEC" },
-    { href: "/login", label: lang === "zh" ? "登入" : "Login", port: "DEMO" },
+    { href: "/", label: text.navArb, shortLabel: lang === "zh" ? "套利" : "Arb", port: "8767", icon: BarChart3 },
+    { href: "/market", label: text.navMarket, shortLabel: lang === "zh" ? "看盤" : "Watch", port: "8766", icon: Activity },
+    { href: "/strategy", label: text.navStrategy, shortLabel: lang === "zh" ? "策略" : "Sim", port: "8768", icon: Cpu },
+    { href: "/architecture", label: text.navArch, shortLabel: lang === "zh" ? "架構" : "Flow", port: "SPEC", icon: GitBranch },
+    { href: "/login", label: lang === "zh" ? "登入" : "Login", shortLabel: lang === "zh" ? "登入" : "Login", port: "DEMO", icon: LogIn },
   ];
 
   return (
@@ -241,6 +242,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
 
+            <PwaInstallButton />
+
             <button
               type="button"
               onClick={() => setSecOpen(true)}
@@ -266,8 +269,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Symmetrical Hairline Sub-Navigation */}
-        <nav className="border-t" style={{ borderColor: "var(--border)" }}>
+        {/* Symmetrical Hairline Sub-Navigation (Desktop) */}
+        <nav className="hidden md:block border-t" style={{ borderColor: "var(--border)" }}>
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex items-center justify-between overflow-x-auto">
             <div className="flex items-center gap-6">
               {navItems.map((item) => {
@@ -310,14 +313,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         initial={{ opacity: 0, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 py-6"
+        className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-5 pb-24 md:pb-6"
       >
         {children}
       </motion.main>
 
       {/* Minimal Footer */}
       <footer
-        className="border-t py-4 text-[11px]"
+        className="hidden md:block border-t py-4 text-[11px]"
         style={{ borderColor: "var(--border)", color: "var(--fg-subtle)" }}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex flex-wrap items-center justify-between gap-2">
@@ -325,6 +328,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="num">SIM ONLY · No LIVE execution enabled</span>
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation Bar (thumb-friendly PWA navigation) */}
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-md grid grid-cols-5"
+        style={{
+          backgroundColor: theme === "dark" ? "rgba(11,14,20,0.92)" : "rgba(248,249,251,0.94)",
+          borderColor: "var(--border)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+        }}
+      >
+        {navItems.map((item) => {
+          const active = pathname === item.href;
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="relative py-2.5 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors"
+              style={{ color: active ? "var(--accent)" : "var(--fg-muted)" }}
+            >
+              {active && (
+                <motion.span
+                  layoutId="mobileNavIndicator"
+                  transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                  className="absolute top-0 left-3 right-3 h-[2px]"
+                  style={{ backgroundColor: "var(--accent)" }}
+                />
+              )}
+              <Icon size={17} />
+              <span>{item.shortLabel}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       <FloatingSelectionToolbar />
       <SecurityModal open={secOpen} onClose={() => setSecOpen(false)} />
