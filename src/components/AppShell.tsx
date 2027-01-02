@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Activity, BarChart3, BookOpen, Check, ChevronDown, Cpu, Eye, EyeOff, FileText, LogIn, LogOut, Mail, Moon, Shield, Sun, User } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
+import { getSupabaseClient } from "@/lib/supabase";
 import { t } from "@/lib/i18n";
 import { SecurityModal } from "./SecurityModal";
 import { FloatingSelectionToolbar } from "./FloatingSelectionToolbar";
@@ -28,8 +29,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toggleKillSwitch,
     togglePrivacyMode,
     logoutUser,
+    loginUser,
     tickQuotes,
   } = useAppStore();
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const email = data.session?.user?.email;
+      if (email) {
+        const s = useAppStore.getState();
+        loginUser(s.accountId, s.certPath, s.autoLoginDaily, email, email.split("@")[0]);
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        logoutUser();
+      } else if (session?.user?.email) {
+        const s = useAppStore.getState();
+        loginUser(
+          s.accountId,
+          s.certPath,
+          s.autoLoginDaily,
+          session.user.email,
+          session.user.email.split("@")[0]
+        );
+      }
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [loginUser, logoutUser]);
+
+  const handleLogout = async () => {
+    const supabase = getSupabaseClient();
+    if (supabase) await supabase.auth.signOut().catch(() => undefined);
+    logoutUser();
+    setAcctOpen(false);
+  };
 
   const [mounted, setMounted] = useState(false);
   const [secOpen, setSecOpen] = useState(false);
@@ -350,10 +388,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <div className="border-t my-1" style={{ borderColor: "var(--border)" }} />
                       <button
                         type="button"
-                        onClick={() => {
-                          logoutUser();
-                          setAcctOpen(false);
-                        }}
+                        onClick={handleLogout}
                         className="w-full px-3 py-2 flex items-center gap-2 hover:bg-[var(--surface-subtle)] text-left"
                         style={{ color: "var(--down)" }}
                       >

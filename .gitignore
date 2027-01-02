@@ -20,4 +20,5 @@ next-env.d.ts
 # local private scratch notes & raw reference images
 reference/
 req.txt
+LOCAL_SECRETS_GUIDE.md
 WhatsApp Image *.jpeg
