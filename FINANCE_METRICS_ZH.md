@@ -2,9 +2,9 @@
 
 本文件以**初學者看得懂的白話方式**，完整說明 **FinanceCap-tw** 畫面中的每一個專有名詞、台灣市場公式與實際數字範例。
 
-- **English Version:** [FINANCE_METRICS.md](./FINANCE_METRICS.md)
-- **專案導覽：** [Walkthrough.md](./Walkthrough.md)
-- **線上網站：** [finance-cap-tw.vercel.app](https://finance-cap-tw.vercel.app/)
+- **English Version:** <a href="./FINANCE_METRICS.md" target="_blank" rel="noopener noreferrer">FINANCE_METRICS.md</a>
+- **專案導覽：** <a href="./Walkthrough.md" target="_blank" rel="noopener noreferrer">Walkthrough.md</a>
+- **線上網站：** <a href="https://finance-cap-tw.vercel.app/" target="_blank" rel="noopener noreferrer">finance-cap-tw.vercel.app</a>
 
 ---
 
@@ -26,12 +26,12 @@ flowchart LR
 ## 1. 契約與報價基礎
 
 ### 現股報價（`Spot` · 買/賣價）
-- **意義：** 在[台灣證券交易所（TWSE）](https://www.twse.com.tw/)即時買賣實體股票的價格。
+- **意義：** 在<a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">台灣證券交易所（TWSE）</a>即時買賣實體股票的價格。
 - **買價（Bid）：** 市場上別人願意向你**買入**的最高價（你想馬上賣出時的成交價）。
 - **賣價（Ask）：** 市場上別人願意**賣給**你的最低價（你想馬上買進時的成交價）。
 
 ### 期貨報價（`Futures` · 買/賣價）
-- **意義：** 在[台灣期貨交易所（TAIFEX）](https://www.taifex.com.tw/)約定未來特定結算日交割該股票的合約價格。
+- **意義：** 在<a href="https://www.taifex.com.tw/" target="_blank" rel="noopener noreferrer">台灣期貨交易所（TAIFEX）</a>約定未來特定結算日交割該股票的合約價格。
 - **契約規模（口數乘數）：**
   - **標準型股票期貨：** 每口代表 **2,000 股**（2 張股票）。
   - **小型股票期貨（`100sh`）：** 每口代表 **100 股**（常見於 `2330 台積電`、`2454 聯發科` 等高價股，降低資金門檻）。
@@ -73,10 +73,10 @@ flowchart LR
 
 | 成本項目 | 官方 / 模型費率 | 繳納對象 |
 | :--- | :--- | :--- |
-| **現股手續費** | 法定上限單邊 `0.1425%`（[TWSE](https://www.twse.com.tw/)），模型採 `6 折` 估算 | 買賣雙方 |
-| **證券交易稅** | 股票賣出金額 **`0.3%`**（[TWSE](https://www.twse.com.tw/)） | 賣方 |
+| **現股手續費** | 法定上限單邊 `0.1425%`（<a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE</a>），模型採 `6 折` 估算 | 買賣雙方 |
+| **證券交易稅** | 股票賣出金額 **`0.3%`**（<a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE</a>） | 賣方 |
 | **期貨手續費** | 模型估算單邊 **`40 元 / 口`** | 買賣雙方 |
-| **期貨交易稅** | 契約價值 **`0.00002`**（`十萬分之二`，[TAIFEX](https://www.taifex.com.tw/)） | 買賣雙方 |
+| **期貨交易稅** | 契約價值 **`0.00002`**（`十萬分之二`，<a href="https://www.taifex.com.tw/" target="_blank" rel="noopener noreferrer">TAIFEX</a>） | 買賣雙方 |
 
 ### 完整範例（1 口標準型 2,000 股，`301.0 / 283.5`）
 - **毛價差損益：** `(301.0 - 283.5) × 2,000 = +35,000 元`
@@ -135,10 +135,10 @@ flowchart LR
 
 ## 7. 官方與學習參考資料
 
-- [台灣期貨交易所（TAIFEX）— 股票期貨契約規格](https://www.taifex.com.tw/)
-- [台灣證券交易所（TWSE）— 交易制度與稅費](https://www.twse.com.tw/)
-- [TWSE 開放資料 OpenAPI](https://openapi.twse.com.tw/) ｜ [TAIFEX 開放資料 OpenAPI](https://openapi.taifex.com.tw/)
-- [Investopedia — Futures Basis（期貨基差）](https://www.investopedia.com/terms/b/basis.asp)
-- [Investopedia — Cost of Carry（持有成本模型）](https://www.investopedia.com/terms/c/costofcarry.asp)
-- [Investopedia — Sharpe Ratio](https://www.investopedia.com/terms/s/sharperatio.asp) ｜ [Sortino Ratio](https://www.investopedia.com/terms/s/sortinoratio.asp)
-- [Investopedia — Maximum Drawdown](https://www.investopedia.com/terms/m/maximum-drawdown-mdd.asp)
+- <a href="https://www.taifex.com.tw/" target="_blank" rel="noopener noreferrer">台灣期貨交易所（TAIFEX）— 股票期貨契約規格</a>
+- <a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">台灣證券交易所（TWSE）— 交易制度與稅費</a>
+- <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE 開放資料 OpenAPI</a> ｜ <a href="https://openapi.taifex.com.tw/" target="_blank" rel="noopener noreferrer">TAIFEX 開放資料 OpenAPI</a>
+- <a href="https://www.investopedia.com/terms/b/basis.asp" target="_blank" rel="noopener noreferrer">Investopedia — Futures Basis（期貨基差）</a>
+- <a href="https://www.investopedia.com/terms/c/costofcarry.asp" target="_blank" rel="noopener noreferrer">Investopedia — Cost of Carry（持有成本模型）</a>
+- <a href="https://www.investopedia.com/terms/s/sharperatio.asp" target="_blank" rel="noopener noreferrer">Investopedia — Sharpe Ratio</a> ｜ <a href="https://www.investopedia.com/terms/s/sortinoratio.asp" target="_blank" rel="noopener noreferrer">Sortino Ratio</a>
+- <a href="https://www.investopedia.com/terms/m/maximum-drawdown-mdd.asp" target="_blank" rel="noopener noreferrer">Investopedia — Maximum Drawdown</a>

@@ -2,8 +2,8 @@
 
 Welcome to **FinanceCap-tw**. This guide explains how the platform works in simple, everyday language so any reader can understand the finance concepts, safety features, and technology behind it.
 
-- **Live Web App:** [finance-cap-tw.vercel.app](https://finance-cap-tw.vercel.app/)
-- **Source Code:** [github.com/srahul04/FinanceCap-tw](https://github.com/srahul04/FinanceCap-tw)
+- **Live Web App:** <a href="https://finance-cap-tw.vercel.app/" target="_blank" rel="noopener noreferrer">finance-cap-tw.vercel.app</a>
+- **Source Code:** <a href="https://github.com/srahul04/FinanceCap-tw" target="_blank" rel="noopener noreferrer">github.com/srahul04/FinanceCap-tw</a>
 - **Re-created by:** Rahul Sangaramahalingam
 
 ---

@@ -2,9 +2,9 @@
 
 A beginner-friendly dictionary of every number, term, and formula shown in **FinanceCap-tw**, written specifically for the **Taiwan stock and futures market**.
 
-- **Traditional Chinese Version:** [FINANCE_METRICS_ZH.md](./FINANCE_METRICS_ZH.md)
-- **Project Walkthrough:** [Walkthrough.md](./Walkthrough.md)
-- **Live Application:** [finance-cap-tw.vercel.app](https://finance-cap-tw.vercel.app/)
+- **Traditional Chinese Version:** <a href="./FINANCE_METRICS_ZH.md" target="_blank" rel="noopener noreferrer">FINANCE_METRICS_ZH.md</a>
+- **Project Walkthrough:** <a href="./Walkthrough.md" target="_blank" rel="noopener noreferrer">Walkthrough.md</a>
+- **Live Application:** <a href="https://finance-cap-tw.vercel.app/" target="_blank" rel="noopener noreferrer">finance-cap-tw.vercel.app</a>
 
 ---
 
@@ -26,12 +26,12 @@ flowchart LR
 ## 1. Contract & Price Basics
 
 ### Spot Price (`現股` · Bid / Ask)
-- **What it means:** The live price to buy or sell the actual company share on the [Taiwan Stock Exchange (TWSE)](https://www.twse.com.tw/).
+- **What it means:** The live price to buy or sell the actual company share on the <a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">Taiwan Stock Exchange (TWSE)</a>.
 - **Bid:** Highest price someone is willing to **buy** from you (the price you get if you sell immediately).
 - **Ask:** Lowest price someone is willing to **sell** to you (the price you pay if you buy immediately).
 
 ### Futures Price (`期貨價` · Bid / Ask)
-- **What it means:** The price of a contract on the [Taiwan Futures Exchange (TAIFEX)](https://www.taifex.com.tw/) agreeing to settle that stock on a fixed expiry date.
+- **What it means:** The price of a contract on the <a href="https://www.taifex.com.tw/" target="_blank" rel="noopener noreferrer">Taiwan Futures Exchange (TAIFEX)</a> agreeing to settle that stock on a fixed expiry date.
 - **Standard vs. Mini Contract Size:**
   - **Standard Single-Stock Futures:** **2,000 shares** (2 Taiwan lots).
   - **Mini Single-Stock Futures (`100sh`):** **100 shares** (used for high-priced stocks such as `2330 TSMC` or `2454 MediaTek` to lower the capital needed).
@@ -73,10 +73,10 @@ Every trade in **FinanceCap-tw** deducts both stock-leg and futures-leg costs:
 
 | Cost Item | Taiwan Official / Model Rate | Who Pays |
 | :--- | :--- | :--- |
-| **Spot Brokerage Fee** | Statutory max `0.1425%` per side ([TWSE](https://www.twse.com.tw/)); modeled at `60%` discount | Buyer & Seller |
-| **Securities Transaction Tax** | **`0.3%`** of stock trade value ([TWSE](https://www.twse.com.tw/)) | Seller only |
+| **Spot Brokerage Fee** | Statutory max `0.1425%` per side (<a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE</a>); modeled at `60%` discount | Buyer & Seller |
+| **Securities Transaction Tax** | **`0.3%`** of stock trade value (<a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE</a>) | Seller only |
 | **Futures Commission** | Modeled flat **`40 TWD`** per lot per side | Buyer & Seller |
-| **Futures Transaction Tax** | **`0.00002`** (`0.002%`) of contract value ([TAIFEX](https://www.taifex.com.tw/)) | Buyer & Seller |
+| **Futures Transaction Tax** | **`0.00002`** (`0.002%`) of contract value (<a href="https://www.taifex.com.tw/" target="_blank" rel="noopener noreferrer">TAIFEX</a>) | Buyer & Seller |
 
 ### Worked Example (`1` Standard Lot, `2,000` Shares at `301.0 / 283.5`)
 - **Gross Spread Profit:** `(301.0 - 283.5) × 2,000 = +35,000 TWD`
@@ -138,10 +138,10 @@ Every trade in **FinanceCap-tw** deducts both stock-leg and futures-leg costs:
 
 ## 7. Official & Educational References
 
-- [Taiwan Futures Exchange (TAIFEX) — Single Stock Futures](https://www.taifex.com.tw/)
-- [Taiwan Stock Exchange (TWSE) — Rules & Transaction Costs](https://www.twse.com.tw/)
-- [TWSE OpenAPI](https://openapi.twse.com.tw/) & [TAIFEX OpenAPI](https://openapi.taifex.com.tw/)
-- [Investopedia — Futures Basis](https://www.investopedia.com/terms/b/basis.asp)
-- [Investopedia — Cost of Carry](https://www.investopedia.com/terms/c/costofcarry.asp)
-- [Investopedia — Sharpe Ratio](https://www.investopedia.com/terms/s/sharperatio.asp) & [Sortino Ratio](https://www.investopedia.com/terms/s/sortinoratio.asp)
-- [Investopedia — Maximum Drawdown](https://www.investopedia.com/terms/m/maximum-drawdown-mdd.asp)
+- <a href="https://www.taifex.com.tw/" target="_blank" rel="noopener noreferrer">Taiwan Futures Exchange (TAIFEX) — Single Stock Futures</a>
+- <a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer">Taiwan Stock Exchange (TWSE) — Rules & Transaction Costs</a>
+- <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE OpenAPI</a> & <a href="https://openapi.taifex.com.tw/" target="_blank" rel="noopener noreferrer">TAIFEX OpenAPI</a>
+- <a href="https://www.investopedia.com/terms/b/basis.asp" target="_blank" rel="noopener noreferrer">Investopedia — Futures Basis</a>
+- <a href="https://www.investopedia.com/terms/c/costofcarry.asp" target="_blank" rel="noopener noreferrer">Investopedia — Cost of Carry</a>
+- <a href="https://www.investopedia.com/terms/s/sharperatio.asp" target="_blank" rel="noopener noreferrer">Investopedia — Sharpe Ratio</a> & <a href="https://www.investopedia.com/terms/s/sortinoratio.asp" target="_blank" rel="noopener noreferrer">Sortino Ratio</a>
+- <a href="https://www.investopedia.com/terms/m/maximum-drawdown-mdd.asp" target="_blank" rel="noopener noreferrer">Investopedia — Maximum Drawdown</a>
