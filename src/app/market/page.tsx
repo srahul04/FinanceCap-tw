@@ -23,6 +23,15 @@ export default function MarketWatchPage() {
 
   return (
     <div className="space-y-6">
+      {scenario !== "normal" && (
+        <div
+          className="border-l-2 px-4 py-2 text-xs num"
+          style={{ borderColor: "var(--warn)", backgroundColor: "var(--warn-soft)" }}
+        >
+          {lang === "zh" ? "目前情境模式：" : "Active Scenario: "}
+          <strong>{scenario.toUpperCase()}</strong>
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5" style={{ borderColor: "var(--border)" }}>
         <div>
           <h1 className="text-lg font-semibold tracking-tight">{text.mwHeading}</h1>

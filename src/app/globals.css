@@ -65,6 +65,27 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Fix native select dropdown contrast across Light/Dark themes */
+select {
+  background-color: var(--surface);
+  color: var(--fg);
+}
+select option {
+  background-color: var(--surface);
+  color: var(--fg);
+}
+
+/* Clean print stylesheet for PDF technical report */
+@media print {
+  header, footer, nav, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+
 /* View Transition circular theme reveal (#01) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

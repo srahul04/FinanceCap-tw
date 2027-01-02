@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const id = setInterval(() => {
       tickQuotes();
       setClock(new Date().toTimeString().slice(0, 8));
-    }, 2400);
+    }, 3500);
     return () => clearInterval(id);
   }, [tickQuotes]);
 
@@ -134,8 +134,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               value={scenario}
               onChange={(e) => setScenario(e.target.value as typeof scenario)}
               aria-label={text.scenarioLabel}
-              className="hidden sm:block px-2.5 py-1 border bg-transparent text-xs outline-none cursor-pointer"
-              style={{ borderColor: "var(--border)" }}
+              className="hidden sm:block px-2.5 py-1 border text-xs outline-none cursor-pointer"
+              style={{
+                borderColor: scenario !== "normal" ? "var(--warn)" : "var(--border)",
+                backgroundColor: "var(--surface)",
+                color: "var(--fg)",
+              }}
             >
               <option value="normal">{text.scenNormal}</option>
               <option value="vol">{text.scenVol}</option>

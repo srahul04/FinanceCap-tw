@@ -247,8 +247,8 @@ export default function StrategySimPage() {
             <select
               value={selectedStrat}
               onChange={(e) => setSelectedStrat(e.target.value as typeof selectedStrat)}
-              className="px-2.5 py-1.5 border bg-transparent outline-none"
-              style={{ borderColor: "var(--border)" }}
+              className="px-2.5 py-1.5 border outline-none cursor-pointer"
+              style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--fg)" }}
             >
               <option value="trend_v12">Trend Breakout v1.2 (trend_v12)</option>
               <option value="ma_cross_demo">MA Cross Demo (ma_cross_demo)</option>
