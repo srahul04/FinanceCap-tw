@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, ArrowDownUp, CheckCircle2, Layers, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowDownUp, CheckCircle2, FileDown, Layers, Search, Trash2, X } from "lucide-react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAppStore } from "@/store/useAppStore";
 import { computeArbRows, formatNumber, formatSigned } from "@/lib/math";
@@ -151,6 +151,104 @@ export default function ArbTerminalPage() {
   const handleBulkRemove = () => {
     selectedOrders.forEach((id) => removeSimOrder(id));
     setSelectedOrders([]);
+  };
+
+  const handleDownloadPdfReport = () => {
+    const targetOrders =
+      selectedOrders.length > 0
+        ? orders.filter((o) => selectedOrders.includes(o.id))
+        : orders;
+    if (targetOrders.length === 0) return;
+
+    const totalNet = targetOrders.reduce((s, o) => s + o.estNetPnl, 0);
+    const totalLots = targetOrders.reduce((s, o) => s + o.qty, 0);
+    const stamp = new Date().toLocaleString();
+
+    const rowsHtml = targetOrders
+      .map((o) => {
+        const match = rows.find((r) => r.code === o.code);
+        const gross = match ? match.grossPerLot * o.qty : o.estNetPnl;
+        const fees = match ? match.totalCost * o.qty : 0;
+        const margin = match ? match.marginEst * o.qty : 0;
+        const fv = match ? match.fairValue.toFixed(2) : "-";
+        return `
+          <tr>
+            <td>${o.time}</td>
+            <td><strong>${o.sym}</strong></td>
+            <td>${o.direction === "rev" ? "Rev (Short Spot + Long Fut)" : "Fwd (Long Spot + Short Fut)"}</td>
+            <td class="r">${o.qty}</td>
+            <td class="r">${o.execBasis.toFixed(2)}</td>
+            <td class="r">${fv}</td>
+            <td class="r">${gross.toLocaleString()}</td>
+            <td class="r">-${fees.toLocaleString()}</td>
+            <td class="r"><strong>${o.estNetPnl >= 0 ? "+" : ""}${o.estNetPnl.toLocaleString()}</strong></td>
+            <td class="r">${margin.toLocaleString()}</td>
+          </tr>`;
+      })
+      .join("");
+
+    const win = window.open("", "_blank", "width=1024,height=760");
+    if (!win) return;
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>FinanceCap-tw Technical Simulation Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #0f172a; margin: 36px; font-size: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 18px; }
+    .badge { display: inline-block; padding: 3px 8px; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; border-bottom: 1px solid #cbd5e1; padding-bottom: 14px; }
+    .kpi label { font-size: 10px; color: #64748b; text-transform: uppercase; }
+    .kpi div { font-size: 16px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-size: 10px; text-transform: uppercase; color: #475569; }
+    .r { text-align: right; font-family: ui-monospace, monospace; }
+    .foot { margin-top: 24px; font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    @media print { .noprint { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1 style="margin:0;font-size:20px;">FinanceCap-tw</h1>
+      <div style="color:#475569;margin-top:2px;">Simulated Arbitrage Technical Report</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="badge">SIMULATED DATA - NOT REAL EXECUTION</span>
+      <div style="margin-top:6px;font-size:10px;color:#64748b;">Generated: ${stamp}</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><label>Orders Included</label><div>${targetOrders.length}</div></div>
+    <div class="kpi"><label>Total Lots</label><div>${totalLots}</div></div>
+    <div class="kpi"><label>Total Est. Net PnL</label><div>${totalNet >= 0 ? "+" : ""}${totalNet.toLocaleString()} TWD</div></div>
+    <div class="kpi"><label>Data Source</label><div>${dataSource}</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th><th>Contract</th><th>Direction</th><th class="r">Lots</th><th class="r">Exec Basis</th>
+        <th class="r">Fair (F*)</th><th class="r">Gross (TWD)</th><th class="r">Fees/Tax</th><th class="r">Net PnL</th><th class="r">Margin</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+
+  <div class="foot">
+    <strong>Disclaimer:</strong> All orders, fills, and profit/loss metrics in this report are simulated client-side calculations for academic demonstration only.
+    No real brokerage orders were transmitted. Live trading remains locked behind local <code>--skcom-check</code> verification.
+  </div>
+  <div class="noprint" style="margin-top:16px;text-align:right;">
+    <button onclick="window.print()" style="padding:8px 16px;background:#0f62fe;color:#fff;border:none;cursor:pointer;font-weight:600;">Save as PDF / Print</button>
+  </div>
+</body>
+</html>`);
+    win.document.close();
+    setTimeout(() => win.print(), 250);
   };
 
   const filterTabs: Array<{ key: FilterKey; label: string }> = [
@@ -530,6 +628,25 @@ export default function ArbTerminalPage() {
               <p className="text-[11px]" style={{ color: "var(--fg-subtle)" }}>{text.orderLogSub}</p>
             </div>
             <div className="flex items-center gap-2">
+              {orders.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleDownloadPdfReport}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border text-xs font-medium hover:bg-[var(--surface-subtle)] transition-colors"
+                  style={{ borderColor: "var(--border-strong)", color: "var(--accent)" }}
+                >
+                  <FileDown size={13} />
+                  <span>
+                    {selectedOrders.length > 0
+                      ? lang === "zh"
+                        ? `匯出 PDF (${selectedOrders.length})`
+                        : `PDF (${selectedOrders.length})`
+                      : lang === "zh"
+                        ? "匯出 PDF"
+                        : "Export PDF"}
+                  </span>
+                </button>
+              )}
               {selectedOrders.length >= 2 && (
                 <motion.button
                   type="button"

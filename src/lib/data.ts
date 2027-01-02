@@ -453,9 +453,10 @@ export const INITIAL_CHECKS: CheckItem[] = [
   },
 ];
 
-export function generateSyntheticBars(count = 120): KBar[] {
+export function generateSyntheticBars(count = 80): KBar[] {
   const bars: KBar[] = [];
-  const startUnix = Math.floor(new Date("2026-12-30T09:00:00+08:00").getTime() / 1000);
+  const nowSec = Math.floor(Date.now() / 60000) * 60;
+  const startUnix = nowSec - (count - 1) * 60;
   let price = 38760;
 
   for (let i = 0; i < count; i++) {
