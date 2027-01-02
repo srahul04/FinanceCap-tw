@@ -24,17 +24,20 @@
 
 ---
 
-## Improvements Over Reference Baseline
+## Key Betterments Over Reference Baseline
 
-| Area | Reference Desktop Baseline | **FinanceCap-tw** (This Build) |
-| :--- | :--- | :--- |
-| **Deployment** | Local Windows only (3 separate ports) | Unified cloud app ([Vercel](https://finance-cap-tw.vercel.app/)) + Docker |
-| **Language** | Traditional Chinese only | Instant bilingual switch (`繁中 / EN`) |
-| **Pricing Depth** | Basis & net return | Adds Cost-of-Carry Fair Value (`F*`), `F-F*` gap, break-even basis & full TWD fee waterfall |
-| **Data Seeding** | Live SKCOM DLL required | Parallel [TWSE](https://openapi.twse.com.tw/) + [TAIFEX](https://openapi.taifex.com.tw/) EOD sync + fallback `SIM-ENGINE` |
-| **Risk & Reporting** | Kill Switch & manual confirm | Adds **Daily Loss Cap auto-breaker**, **4 scenario tests**, **PDF report export** & CSV export |
-| **Backtesting** | Single-run CSV backtest | Adds **5-combo Parameter Sweep**, **Sharpe & Sortino proxies**, live crosshair candles |
-| **Engineering Quality** | Manual checks | **Vitest unit tests**, **GitHub Actions CI**, HTTP security headers & rate limiting |
+Every core trading workflow was preserved honestly while upgrading usability, pricing depth, risk safety, and engineering quality:
+
+| Area | Previous Baseline | **New Betterment (This Build)** | Impact |
+| :--- | :--- | :--- | :--- |
+| **Deployment** | Local Windows only (3 separate ports) | **Unified cloud app ([Vercel](https://finance-cap-tw.vercel.app/)) + Docker** | **1-link access** on any OS |
+| **Stock Universe** | Limited demo tickers | **30 major Taiwan stocks & futures** + mini (`100sh`) contracts | **Full sector view** (Semis, AI, Finance, Shipping) |
+| **Pricing Depth** | Basic basis & net return | **Cost-of-Carry Fair Value (`F*`), `F-F*` gap, break-even basis & full TWD fee waterfall** | **Transparent profit math** |
+| **Market Data** | Live SKCOM DLL required | **Parallel [TWSE](https://openapi.twse.com.tw/) + [TAIFEX](https://openapi.taifex.com.tw/) EOD sync** + fallback `SIM-ENGINE` | **Works with 0 API keys** |
+| **Risk & Reporting** | Kill Switch & manual confirm | **Daily Loss Cap auto-breaker, 4 scenario modes, PDF report export & CSV export** | **Instant demo & audit trail** |
+| **Strategy Backtest** | Single-run CSV backtest | **5-combo Parameter Sweep, Sharpe & Sortino proxies, live OHLC crosshair chart** | **Faster rule comparison** |
+| **Language & UX** | Traditional Chinese only | **Instant bilingual switch (`繁中 / EN`)**, custom dark/light dropdowns & `/login` demo | **Global + Taiwan ready** |
+| **Quality & Security** | Manual checks | **Vitest tests, GitHub Actions CI, HSTS headers, rate limiting & bilingual metric guides** | **Verified on every push** |
 
 ---
 
