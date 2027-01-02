@@ -184,6 +184,21 @@ Open `http://localhost:3000`.
 
 ---
 
+## Project Report Summary
+
+An 8-page technical project report covering problem statement, reference 3-port baseline analysis, **SKCOM vs. TWSE/TAIFEX OpenAPI** benchmarks, unidirectional 4-layer architecture, full Taiwan pricing equations with a worked numerical example (`3260 ADATA / NDF01`), implemented modules, security audit, and final verification results (`4/4` unit tests, `0` type errors, `13/13` routes, `0` secret leaks).
+
+| Report Section | Highlights |
+| :--- | :--- |
+| **1. Problem & Objectives** | Platform lock-in, credential barriers, risk transparency gaps |
+| **2. API Benchmark** | Capital SKCOM (`50-300 ms` push) vs. TWSE+TAIFEX EOD (`3,600 s` cache) vs. `SIM-ENGINE` |
+| **3. Architecture** | Unidirectional 4-layer flow: Data Sources -> Zustand Store -> Engine -> Active Pages |
+| **4. Mathematical Model** | Executable basis, `F*` cost-of-carry (`2.1%`), `0.3%` spot tax, `0.002%` futures tax, break-even |
+| **5. Modules & Packaging** | 7 routes, installable PWA, Docker container, Windows `.exe` & macOS `.dmg` CI |
+| **6. Verification & Security** | Vitest `4/4`, `tsc` `0` errors, `13/13` routes, HSTS headers, rate limiting, zero leaked keys |
+
+---
+
 <div align="center">
   <sub>© 2027 Rahul Sangaramahalingam · Re-created for Educational Simulation Only</sub>
 </div>
