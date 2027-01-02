@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Activity, BarChart3, BookOpen, Check, ChevronDown, Cpu, LogIn, Moon, Shield, Sun } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Check, ChevronDown, Cpu, Eye, EyeOff, FileText, LogIn, LogOut, Mail, Moon, Shield, Sun, User } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 import { t } from "@/lib/i18n";
 import { SecurityModal } from "./SecurityModal";
@@ -18,17 +18,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     theme,
     scenario,
     killSwitch,
+    isLoggedIn,
+    privacyMode,
+    userName,
+    userEmail,
     setLang,
     setTheme,
     setScenario,
     toggleKillSwitch,
+    togglePrivacyMode,
+    logoutUser,
     tickQuotes,
   } = useAppStore();
 
   const [mounted, setMounted] = useState(false);
   const [secOpen, setSecOpen] = useState(false);
   const [scenOpen, setScenOpen] = useState(false);
+  const [acctOpen, setAcctOpen] = useState(false);
   const scenRef = useRef<HTMLDivElement | null>(null);
+  const acctRef = useRef<HTMLDivElement | null>(null);
   const [clock, setClock] = useState("13:24:00");
   const text = t(lang);
 
@@ -37,9 +45,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (scenRef.current && !scenRef.current.contains(e.target as Node)) {
         setScenOpen(false);
       }
+      if (acctRef.current && !acctRef.current.contains(e.target as Node)) {
+        setAcctOpen(false);
+      }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setScenOpen(false);
+      if (e.key === "Escape") {
+        setScenOpen(false);
+        setAcctOpen(false);
+      }
     };
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onKey);
@@ -266,6 +280,101 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {killSwitch ? text.resume : text.killSwitch}
             </button>
+
+            {/* Top-Right Account / Login Status Control */}
+            <div ref={acctRef} className="relative">
+              {isLoggedIn ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setAcctOpen((v) => !v)}
+                    aria-label="Account menu"
+                    className="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 border text-xs transition-colors"
+                    style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+                  >
+                    <span
+                      className="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white"
+                      style={{ backgroundColor: "var(--accent)" }}
+                    >
+                      RS
+                    </span>
+                    <span className="hidden lg:inline font-medium">{userName}</span>
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--up)" }} />
+                  </button>
+
+                  {acctOpen && (
+                    <div
+                      className="absolute right-0 mt-1.5 w-56 border shadow-lg z-50 py-1 text-xs"
+                      style={{ backgroundColor: "var(--surface)", borderColor: "var(--border-strong)" }}
+                    >
+                      <div className="px-3 py-2 border-b" style={{ borderColor: "var(--border)" }}>
+                        <div className="font-semibold">{userName}</div>
+                        <div className="text-[11px] num truncate" style={{ color: "var(--fg-subtle)" }}>
+                          {userEmail}
+                        </div>
+                      </div>
+                      <Link
+                        href="/account"
+                        onClick={() => setAcctOpen(false)}
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-[var(--surface-subtle)]"
+                      >
+                        <User size={13} />
+                        <span>{lang === "zh" ? "個人投資組合與資金" : "Profile & Portfolio"}</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          togglePrivacyMode();
+                          setAcctOpen(false);
+                        }}
+                        className="w-full px-3 py-2 flex items-center gap-2 hover:bg-[var(--surface-subtle)] text-left"
+                      >
+                        {privacyMode ? <Eye size={13} /> : <EyeOff size={13} />}
+                        <span>{privacyMode ? (lang === "zh" ? "顯示金額" : "Show Balances") : lang === "zh" ? "隱私模式（隱藏金額）" : "Privacy Mode"}</span>
+                      </button>
+                      <Link
+                        href="/terms"
+                        onClick={() => setAcctOpen(false)}
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-[var(--surface-subtle)]"
+                      >
+                        <FileText size={13} />
+                        <span>{lang === "zh" ? "使用者協議與風險" : "Terms & Risk"}</span>
+                      </Link>
+                      <a
+                        href="mailto:support@financecap.com?subject=FinanceCap-tw%20Support"
+                        onClick={() => setAcctOpen(false)}
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-[var(--surface-subtle)]"
+                      >
+                        <Mail size={13} />
+                        <span>{lang === "zh" ? "聯絡客服" : "Contact Support"}</span>
+                      </a>
+                      <div className="border-t my-1" style={{ borderColor: "var(--border)" }} />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logoutUser();
+                          setAcctOpen(false);
+                        }}
+                        className="w-full px-3 py-2 flex items-center gap-2 hover:bg-[var(--surface-subtle)] text-left"
+                        style={{ color: "var(--down)" }}
+                      >
+                        <LogOut size={13} />
+                        <span>{lang === "zh" ? "登出帳戶" : "Sign Out"}</span>
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 border text-xs font-medium"
+                  style={{ borderColor: "var(--border)", color: "var(--fg)" }}
+                >
+                  <LogIn size={13} />
+                  <span className="hidden lg:inline">{lang === "zh" ? "登入" : "Sign In"}</span>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
 

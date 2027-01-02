@@ -349,9 +349,13 @@ export default function StrategySimPage() {
                   <Tooltip
                     contentStyle={{
                       backgroundColor: theme === "dark" ? "#111620" : "#ffffff",
-                      borderColor: theme === "dark" ? "#202838" : "#e2e7ee",
+                      borderColor: theme === "dark" ? "#2d384d" : "#cbd3df",
+                      color: theme === "dark" ? "#e8edf5" : "#0f172a",
                       fontSize: 12,
+                      borderRadius: 6,
                     }}
+                    labelStyle={{ color: theme === "dark" ? "#e8edf5" : "#0f172a", fontWeight: 600 }}
+                    itemStyle={{ color: theme === "dark" ? "#4c8dff" : "#0f62fe" }}
                   />
                   <Area
                     type="monotone"

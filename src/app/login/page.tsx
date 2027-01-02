@@ -1,19 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { lang, accountId, certPath, autoLoginDaily, certLookupResult, runMockCertLookup, saveRegistration } =
-    useAppStore();
+  const {
+    lang,
+    accountId,
+    certPath,
+    autoLoginDaily,
+    agreementAccepted,
+    certLookupResult,
+    runMockCertLookup,
+    loginUser,
+    setAgreementAccepted,
+  } = useAppStore();
 
   const [idVal, setIdVal] = useState(accountId);
   const [pwVal, setPwVal] = useState("");
   const [pathVal, setPathVal] = useState(certPath);
   const [autoVal, setAutoVal] = useState(autoLoginDaily);
+  const [termsOk, setTermsOk] = useState(agreementAccepted);
   const [submitting, setSubmitting] = useState(false);
 
   const isZh = lang === "zh";
@@ -23,17 +34,19 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!termsOk) return;
     setSubmitting(true);
-    saveRegistration(idVal.trim() || "DEMO-USER", pathVal.trim(), autoVal);
+    setAgreementAccepted(true);
+    loginUser(idVal.trim() || "FC-TW-008421", pathVal.trim(), autoVal);
     setTimeout(() => {
       router.push("/");
-    }, 320);
+    }, 300);
   };
 
   return (
     <div className="min-h-[72vh] flex items-center justify-center py-6">
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 border" style={{ borderColor: "var(--border)" }}>
-        {/* Left Brand Panel (Kite / Groww inspired minimal finance style) */}
+        {/* Left Brand Panel */}
         <div
           className="md:col-span-5 p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r"
           style={{
@@ -53,35 +66,42 @@ export default function LoginPage() {
 
             <p className="text-xs leading-relaxed" style={{ color: "var(--fg-muted)" }}>
               {isZh
-                ? "參考台灣券商下單介面與 Kite / Groww 極簡風格設計。本頁為模擬登入流程，真實密碼不會被儲存或上傳。"
-                : "Clean brokerage login inspired by Kite, Groww, and Taiwan trading terminals. Browser demo only — no real credentials are stored or transmitted."}
+                ? "登入後即可檢視您的個人化模擬投資組合（Rahul S）、資金隱私模式與套利終端。"
+                : "Sign in to access your personalized arbitrage simulation account (Rahul S), privacy mode, and portfolio dashboard."}
             </p>
           </div>
 
           <div className="pt-8 space-y-2.5 text-xs" style={{ color: "var(--fg-muted)" }}>
             <div className="flex items-center gap-2">
               <ShieldCheck size={14} style={{ color: "var(--up)" }} />
-              <span>{isZh ? "本機 DPAPI 加密規格（Windows）" : "Windows DPAPI encryption spec"}</span>
+              <span>{isZh ? "帳戶代碼：FC-TW-008421" : "Account ID: FC-TW-008421"}</span>
             </div>
             <div className="flex items-center gap-2">
               <Lock size={14} style={{ color: "var(--accent)" }} />
-              <span>{isZh ? "LIVE 實單預設鎖定（--skcom-check）" : "LIVE orders locked (--skcom-check)"}</span>
+              <span>{isZh ? "LIVE 實單預設鎖定" : "LIVE orders locked by default"}</span>
             </div>
+            <a
+              href="mailto:support@financecap.com?subject=FinanceCap%20Login%20Support"
+              className="inline-flex items-center gap-2 pt-2 hover:underline"
+              style={{ color: "var(--accent)" }}
+            >
+              <Mail size={13} />
+              <span>support@financecap.com</span>
+            </a>
           </div>
         </div>
 
         {/* Right Form Panel */}
-        <form onSubmit={handleSubmit} className="md:col-span-7 p-8 space-y-5" style={{ backgroundColor: "var(--surface)" }}>
+        <form onSubmit={handleSubmit} className="md:col-span-7 p-8 space-y-4" style={{ backgroundColor: "var(--surface)" }}>
           <div className="space-y-1.5 text-xs">
             <label className="block font-medium" style={{ color: "var(--fg-muted)" }}>
-              {isZh ? "券商帳號 / User ID" : "Brokerage Account / User ID"}
+              {isZh ? "帳戶代碼 / User ID" : "Account ID / User ID"}
             </label>
             <input
               type="text"
               required
               value={idVal}
               onChange={(e) => setIdVal(e.target.value)}
-              placeholder="A123****89"
               className="w-full px-3.5 py-2.5 border bg-transparent num text-sm outline-none focus:border-[var(--accent)] transition-colors"
               style={{ borderColor: "var(--border-strong)" }}
             />
@@ -159,18 +179,41 @@ export default function LoginPage() {
             />
             <span>
               {isZh
-                ? "每日開機自動登入（Watchdog，僅登入不自動下單）"
-                : "Auto-login daily at startup (login only, never auto-trades)"}
+                ? "每日開機自動登入（僅登入不自動下單）"
+                : "Auto-login daily (login only, never auto-trades)"}
+            </span>
+          </label>
+
+          {/* Mandatory Risk Agreement Checkbox */}
+          <label
+            className="flex items-start gap-2.5 text-xs cursor-pointer p-3 border"
+            style={{
+              borderColor: termsOk ? "var(--up)" : "var(--border-strong)",
+              backgroundColor: termsOk ? "var(--up-soft)" : "transparent",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={termsOk}
+              onChange={(e) => setTermsOk(e.target.checked)}
+              className="w-4 h-4 mt-0.5 accent-[#0f62fe] shrink-0"
+            />
+            <span className="leading-relaxed">
+              {isZh ? "我已閱讀並同意 " : "I agree to the "}
+              <Link href="/terms" className="underline font-medium" style={{ color: "var(--accent)" }}>
+                {isZh ? "使用者協議與台灣期貨風險揭露書" : "Terms & Taiwan Futures Risk Disclosure"}
+              </Link>
+              {isZh ? "（必填方可繼續）。" : " (required to continue)."}
             </span>
           </label>
 
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full py-2.5 text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
+            disabled={submitting || !termsOk}
+            className="w-full py-2.5 text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ backgroundColor: "var(--accent)" }}
           >
-            <span>{submitting ? (isZh ? "進入中..." : "Entering...") : isZh ? "進入模擬交易室" : "Enter SIM Terminal"}</span>
+            <span>{submitting ? (isZh ? "登入中..." : "Signing in...") : isZh ? "進入模擬交易室" : "Enter SIM Terminal"}</span>
             <ArrowRight size={15} />
           </button>
 

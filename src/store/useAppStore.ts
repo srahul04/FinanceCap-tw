@@ -31,6 +31,13 @@ interface AppStore {
   accountId: string;
   certPath: string;
   autoLoginDaily: boolean;
+  isLoggedIn: boolean;
+  privacyMode: boolean;
+  agreementAccepted: boolean;
+  userName: string;
+  userEmail: string;
+  accountCode: string;
+  accountCreatedDate: string;
 
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
@@ -49,6 +56,10 @@ interface AppStore {
   runMockSkcomCheck: () => void;
   runMockCertLookup: () => void;
   saveRegistration: (id: string, certPath: string, autoLogin: boolean) => void;
+  loginUser: (id: string, certPath: string, autoLogin: boolean) => void;
+  logoutUser: () => void;
+  togglePrivacyMode: () => void;
+  setAgreementAccepted: (accepted: boolean) => void;
 }
 
 const INITIAL_ORDERS: OrderRecord[] = [
@@ -111,9 +122,16 @@ export const useAppStore = create<AppStore>()(
       kbars: generateSyntheticBars(80),
       checks: INITIAL_CHECKS,
       certLookupResult: null,
-      accountId: "A123****89",
+      accountId: "FC-TW-008421",
       certPath: "C:\\CapitalCA\\demo_cert.pfx",
       autoLoginDaily: true,
+      isLoggedIn: false,
+      privacyMode: false,
+      agreementAccepted: false,
+      userName: "Rahul S",
+      userEmail: "rahulx0237@gmail.com",
+      accountCode: "FC-TW-008421",
+      accountCreatedDate: "2026-10-15",
 
       setLang: (lang) => set({ lang }),
       setTheme: (theme) => set({ theme }),
@@ -346,6 +364,21 @@ export const useAppStore = create<AppStore>()(
 
       saveRegistration: (accountId, certPath, autoLoginDaily) =>
         set({ accountId, certPath, autoLoginDaily }),
+
+      loginUser: (accountId, certPath, autoLoginDaily) =>
+        set({
+          accountId: accountId || "FC-TW-008421",
+          certPath,
+          autoLoginDaily,
+          isLoggedIn: true,
+          agreementAccepted: true,
+        }),
+
+      logoutUser: () => set({ isLoggedIn: false }),
+
+      togglePrivacyMode: () => set((s) => ({ privacyMode: !s.privacyMode })),
+
+      setAgreementAccepted: (agreementAccepted) => set({ agreementAccepted }),
     }),
     {
       name: "financecap-sim-v3",
@@ -356,6 +389,9 @@ export const useAppStore = create<AppStore>()(
         accountId: s.accountId,
         certPath: s.certPath,
         autoLoginDaily: s.autoLoginDaily,
+        isLoggedIn: s.isLoggedIn,
+        privacyMode: s.privacyMode,
+        agreementAccepted: s.agreementAccepted,
       }),
     }
   )

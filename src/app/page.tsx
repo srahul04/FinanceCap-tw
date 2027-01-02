@@ -30,6 +30,9 @@ export default function ArbTerminalPage() {
     lastSyncNote,
     orders,
     checks,
+    privacyMode,
+    isLoggedIn,
+    userName,
     lastFlashedCode,
     lastFlashDir,
     setLots,
@@ -264,6 +267,32 @@ export default function ArbTerminalPage() {
 
   return (
     <div className="space-y-7">
+      {/* Personalized welcome banner after sign-in */}
+      {isLoggedIn && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 py-2.5 px-4 border text-xs"
+          style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+        >
+          <div className="flex items-center gap-3">
+            <span
+              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] font-bold text-white shrink-0"
+              style={{ backgroundColor: "var(--accent)" }}
+            >
+              RS
+            </span>
+            <div>
+              <span className="font-semibold">{lang === "zh" ? `歡迎回來，${userName}` : `Welcome back, ${userName}`}</span>
+              <span className="ml-2 num text-[11px]" style={{ color: "var(--fg-subtle)" }}>
+                FC-TW-008421 · SIM Verified
+              </span>
+            </div>
+          </div>
+          <span className="text-[11px]" style={{ color: "var(--up)" }}>
+            ● {lang === "zh" ? "模擬帳戶連線中" : "Arbitrage SIM Active"}
+          </span>
+        </div>
+      )}
+
       {/* Institutional KPI Strip */}
       <section
         className="grid grid-cols-2 lg:grid-cols-5 border-y divide-y lg:divide-y-0 lg:divide-x"
@@ -277,7 +306,7 @@ export default function ArbTerminalPage() {
             className="text-xl font-semibold num mt-1 tracking-tight"
             style={{ color: simRealizedTotal >= 0 ? "var(--up)" : "var(--down)" }}
           >
-            {formatSigned(simRealizedTotal)}
+            {privacyMode ? "••••••" : formatSigned(simRealizedTotal)}
           </p>
           <p className="text-[11px] num mt-0.5" style={{ color: "var(--fg-subtle)" }}>
             SIM · {orders.length} fills
@@ -600,11 +629,23 @@ export default function ArbTerminalPage() {
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: "rgba(128,128,128,0.08)" }}
+                  cursor={{ fill: theme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(15,23,42,0.05)" }}
                   contentStyle={{
                     backgroundColor: theme === "dark" ? "#111620" : "#ffffff",
-                    borderColor: theme === "dark" ? "#202838" : "#e2e7ee",
+                    borderColor: theme === "dark" ? "#2d384d" : "#cbd3df",
+                    color: theme === "dark" ? "#e8edf5" : "#0f172a",
                     fontSize: 12,
+                    borderRadius: 6,
+                    boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+                  }}
+                  labelStyle={{
+                    color: theme === "dark" ? "#e8edf5" : "#0f172a",
+                    fontWeight: 600,
+                    marginBottom: 4,
+                  }}
+                  itemStyle={{
+                    color: theme === "dark" ? "#10b981" : "#0e9f6e",
+                    fontWeight: 600,
                   }}
                   formatter={(v: number) => [`${formatSigned(v, 1)}%`, text.colAnn]}
                 />
