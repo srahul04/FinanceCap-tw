@@ -274,12 +274,12 @@ export default function ArbTerminalPage() {
           style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
         >
           <div className="flex items-center gap-3">
-            <span
-              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] font-bold text-white shrink-0"
-              style={{ backgroundColor: "var(--accent)" }}
-            >
-              RS
-            </span>
+            <img
+              src="/images/profile.jpg"
+              alt={userName}
+              className="w-8 h-8 rounded-full object-cover object-top border shrink-0"
+              style={{ borderColor: "var(--accent)" }}
+            />
             <div>
               <span className="font-semibold">{lang === "zh" ? `歡迎回來，${userName}` : `Welcome back, ${userName}`}</span>
               <span className="ml-2 num text-[11px]" style={{ color: "var(--fg-subtle)" }}>

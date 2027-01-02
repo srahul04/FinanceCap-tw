@@ -292,12 +292,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 border text-xs transition-colors"
                     style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
                   >
-                    <span
-                      className="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white"
-                      style={{ backgroundColor: "var(--accent)" }}
-                    >
-                      RS
-                    </span>
+                    <img
+                      src="/images/profile.jpg"
+                      alt={userName}
+                      className="w-6 h-6 rounded-full object-cover object-top shrink-0"
+                    />
                     <span className="hidden lg:inline font-medium">{userName}</span>
                     <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--up)" }} />
                   </button>

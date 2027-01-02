@@ -69,12 +69,12 @@ export default function AccountPage() {
       {/* Profile Header */}
       <section className="flex flex-wrap items-center justify-between gap-4 border-b pb-6" style={{ borderColor: "var(--border)" }}>
         <div className="flex items-center gap-4">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center text-lg font-bold text-white shrink-0"
-            style={{ backgroundColor: "var(--accent)" }}
-          >
-            RS
-          </div>
+          <img
+            src="/images/profile.jpg"
+            alt={userName}
+            className="w-14 h-14 rounded-full object-cover object-top border-2 shrink-0"
+            style={{ borderColor: "var(--accent)" }}
+          />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-semibold tracking-tight">{userName}</h1>
