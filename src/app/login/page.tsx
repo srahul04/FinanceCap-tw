@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,27 +21,76 @@ export default function LoginPage() {
     setAgreementAccepted,
   } = useAppStore();
 
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [emailVal, setEmailVal] = useState("");
   const [idVal, setIdVal] = useState(accountId);
   const [pwVal, setPwVal] = useState("");
   const [pathVal, setPathVal] = useState(certPath);
   const [autoVal, setAutoVal] = useState(autoLoginDaily);
   const [termsOk, setTermsOk] = useState(agreementAccepted);
   const [submitting, setSubmitting] = useState(false);
+  const [authMsg, setAuthMsg] = useState<{ type: "error" | "info"; text: string } | null>(null);
 
   const isZh = lang === "zh";
   const ruleLen = pwVal.length >= 8;
   const ruleNum = /\d/.test(pwVal);
   const ruleSym = /[^A-Za-z0-9]/.test(pwVal);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!termsOk) return;
     setSubmitting(true);
+    setAuthMsg(null);
     setAgreementAccepted(true);
+
+    const supabase = getSupabaseClient();
+    if (supabase && emailVal.includes("@") && pwVal.length >= 6) {
+      try {
+        if (mode === "signup") {
+          const { error } = await supabase.auth.signUp({
+            email: emailVal.trim(),
+            password: pwVal,
+          });
+          if (error) {
+            setAuthMsg({ type: "error", text: error.message });
+            setSubmitting(false);
+            return;
+          }
+          setAuthMsg({
+            type: "info",
+            text: isZh ? "註冊成功！請至信箱點擊驗證連結後登入。" : "Account created! Check your email to verify, then sign in.",
+          });
+          setMode("signin");
+          setSubmitting(false);
+          return;
+        }
+
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: emailVal.trim(),
+          password: pwVal,
+        });
+        if (error) {
+          setAuthMsg({ type: "error", text: error.message });
+          setSubmitting(false);
+          return;
+        }
+        const signedEmail = data.user?.email || emailVal.trim();
+        const displayName = signedEmail.split("@")[0];
+        loginUser(idVal.trim() || "FC-TW-008421", pathVal.trim(), autoVal, signedEmail, displayName);
+        router.push("/");
+        return;
+      } catch {
+        setAuthMsg({ type: "error", text: isZh ? "連線失敗，請稍後再試。" : "Authentication request failed." });
+        setSubmitting(false);
+        return;
+      }
+    }
+
+    // Fallback: simulated local login when Supabase env vars are not configured
     loginUser(idVal.trim() || "FC-TW-008421", pathVal.trim(), autoVal);
     setTimeout(() => {
       router.push("/");
-    }, 300);
+    }, 280);
   };
 
   return (
@@ -93,6 +143,50 @@ export default function LoginPage() {
 
         {/* Right Form Panel */}
         <form onSubmit={handleSubmit} className="md:col-span-7 p-8 space-y-4" style={{ backgroundColor: "var(--surface)" }}>
+          {isSupabaseConfigured && (
+            <div className="flex border-b mb-1 text-xs" style={{ borderColor: "var(--border)" }}>
+              <button
+                type="button"
+                onClick={() => { setMode("signin"); setAuthMsg(null); }}
+                className="px-4 py-2 font-medium border-b-2 transition-colors"
+                style={{
+                  borderColor: mode === "signin" ? "var(--accent)" : "transparent",
+                  color: mode === "signin" ? "var(--fg)" : "var(--fg-muted)",
+                }}
+              >
+                {isZh ? "登入" : "Sign In"}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode("signup"); setAuthMsg(null); }}
+                className="px-4 py-2 font-medium border-b-2 transition-colors"
+                style={{
+                  borderColor: mode === "signup" ? "var(--accent)" : "transparent",
+                  color: mode === "signup" ? "var(--fg)" : "var(--fg-muted)",
+                }}
+              >
+                {isZh ? "建立帳戶" : "Create Account"}
+              </button>
+            </div>
+          )}
+
+          {isSupabaseConfigured && (
+            <div className="space-y-1.5 text-xs">
+              <label className="block font-medium" style={{ color: "var(--fg-muted)" }}>
+                Email
+              </label>
+              <input
+                type="email"
+                required
+                value={emailVal}
+                onChange={(e) => setEmailVal(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full px-3.5 py-2.5 border bg-transparent text-sm outline-none focus:border-[var(--accent)] transition-colors"
+                style={{ borderColor: "var(--border-strong)" }}
+              />
+            </div>
+          )}
+
           <div className="space-y-1.5 text-xs">
             <label className="block font-medium" style={{ color: "var(--fg-muted)" }}>
               {isZh ? "帳戶代碼 / User ID" : "Account ID / User ID"}
@@ -207,13 +301,31 @@ export default function LoginPage() {
             </span>
           </label>
 
+          {authMsg && (
+            <p
+              className="text-xs px-3 py-2 border"
+              style={{
+                borderColor: authMsg.type === "error" ? "var(--down)" : "var(--up)",
+                color: authMsg.type === "error" ? "var(--down)" : "var(--up)",
+              }}
+            >
+              {authMsg.text}
+            </p>
+          )}
+
           <button
             type="submit"
             disabled={submitting || !termsOk}
             className="w-full py-2.5 text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ backgroundColor: "var(--accent)" }}
           >
-            <span>{submitting ? (isZh ? "登入中..." : "Signing in...") : isZh ? "進入模擬交易室" : "Enter SIM Terminal"}</span>
+            <span>
+              {submitting
+                ? isZh ? "處理中..." : "Please wait..."
+                : mode === "signup" && isSupabaseConfigured
+                  ? isZh ? "建立帳戶" : "Create Account"
+                  : isZh ? "進入模擬交易室" : "Enter SIM Terminal"}
+            </span>
             <ArrowRight size={15} />
           </button>
 

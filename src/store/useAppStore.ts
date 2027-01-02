@@ -56,7 +56,7 @@ interface AppStore {
   runMockSkcomCheck: () => void;
   runMockCertLookup: () => void;
   saveRegistration: (id: string, certPath: string, autoLogin: boolean) => void;
-  loginUser: (id: string, certPath: string, autoLogin: boolean) => void;
+  loginUser: (id: string, certPath: string, autoLogin: boolean, email?: string, name?: string) => void;
   logoutUser: () => void;
   togglePrivacyMode: () => void;
   setAgreementAccepted: (accepted: boolean) => void;
@@ -365,14 +365,16 @@ export const useAppStore = create<AppStore>()(
       saveRegistration: (accountId, certPath, autoLoginDaily) =>
         set({ accountId, certPath, autoLoginDaily }),
 
-      loginUser: (accountId, certPath, autoLoginDaily) =>
-        set({
+      loginUser: (accountId, certPath, autoLoginDaily, email, name) =>
+        set((s) => ({
           accountId: accountId || "FC-TW-008421",
           certPath,
           autoLoginDaily,
+          userEmail: email || s.userEmail,
+          userName: name || s.userName,
           isLoggedIn: true,
           agreementAccepted: true,
-        }),
+        })),
 
       logoutUser: () => set({ isLoggedIn: false }),
 
