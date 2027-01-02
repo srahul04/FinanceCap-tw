@@ -18,9 +18,23 @@
 
 ## Important Links
 
-| Live App | Source Code | CI Builds | Open Data APIs | Chart Library |
+| Live App | Walkthrough | Metrics (EN) | Metrics (繁中) | Source & CI |
 | :---: | :---: | :---: | :---: | :---: |
-| [Vercel](https://finance-cap-tw.vercel.app/) | [GitHub](https://github.com/srahul04/FinanceCap-tw) | [Actions](https://github.com/srahul04/FinanceCap-tw/actions) | [TWSE](https://openapi.twse.com.tw/) · [TAIFEX](https://openapi.taifex.com.tw/) | [TradingView](https://tradingview.github.io/lightweight-charts/) |
+| [Vercel](https://finance-cap-tw.vercel.app/) | [Walkthrough.md](./Walkthrough.md) | [FINANCE_METRICS.md](./FINANCE_METRICS.md) | [FINANCE_METRICS_ZH.md](./FINANCE_METRICS_ZH.md) | [GitHub](https://github.com/srahul04/FinanceCap-tw) · [Actions](https://github.com/srahul04/FinanceCap-tw/actions) |
+
+---
+
+## Improvements Over Reference Baseline
+
+| Area | Reference Desktop Baseline | **FinanceCap-tw** (This Build) |
+| :--- | :--- | :--- |
+| **Deployment** | Local Windows only (3 separate ports) | Unified cloud app ([Vercel](https://finance-cap-tw.vercel.app/)) + Docker |
+| **Language** | Traditional Chinese only | Instant bilingual switch (`繁中 / EN`) |
+| **Pricing Depth** | Basis & net return | Adds Cost-of-Carry Fair Value (`F*`), `F-F*` gap, break-even basis & full TWD fee waterfall |
+| **Data Seeding** | Live SKCOM DLL required | Parallel [TWSE](https://openapi.twse.com.tw/) + [TAIFEX](https://openapi.taifex.com.tw/) EOD sync + fallback `SIM-ENGINE` |
+| **Risk & Reporting** | Kill Switch & manual confirm | Adds **Daily Loss Cap auto-breaker**, **4 scenario tests**, **PDF report export** & CSV export |
+| **Backtesting** | Single-run CSV backtest | Adds **5-combo Parameter Sweep**, **Sharpe & Sortino proxies**, live crosshair candles |
+| **Engineering Quality** | Manual checks | **Vitest unit tests**, **GitHub Actions CI**, HTTP security headers & rate limiting |
 
 ---
 
