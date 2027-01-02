@@ -81,7 +81,7 @@ It does **not** predict stock prices. It computes real-time executable spread pr
 - **Arb Terminal (<a href="https://finance-cap-tw.vercel.app/" target="_blank" rel="noopener noreferrer">`/`</a>):** Executable bid/ask basis (`可成交價差`), cost-of-carry fair value (`F*`), sortable columns, sector filters, **Contract Detail Drawer** (full TWD fee/tax waterfall), daily loss circuit breaker, Kill Switch, and manual `SIM` order blotter.
 - **Market Watch (<a href="https://finance-cap-tw.vercel.app/market" target="_blank" rel="noopener noreferrer">`/market`</a>):** Spot vs. futures comparison (standard `2,000`-share & mini `100`-share contracts), DTE, OI, volume, `停券` short-halt flags, shareholder meetings, and sparklines.
 - **Strategy Simulator (<a href="https://finance-cap-tw.vercel.app/strategy" target="_blank" rel="noopener noreferrer">`/strategy`</a>):** Strictly **`SIM ONLY`**. Live `TMF00` candles, rule-based strategies (`trend_v12`, `ma_cross_demo`), CSV backtester, equity curve, Sharpe/Sortino proxies, parameter sweep grid, and CSV export.
-- **Architecture (<a href="https://finance-cap-tw.vercel.app/architecture" target="_blank" rel="noopener noreferrer">`/architecture`</a>):** Interactive 5-node pipeline mapping data, views, and Windows security specifications.
+- **Guide (<a href="https://finance-cap-tw.vercel.app/guide" target="_blank" rel="noopener noreferrer">`/guide`</a>):** Plain-language metrics reference, Taiwan fee/tax baseline, and an interactive spread profit calculator.
 - **TWSE + TAIFEX EOD Sync (`/api/market-seed`):** Cached parallel fetch from official spot & futures daily settlement snapshots with automatic fallback to `SIM-ENGINE`.
 
 ---
@@ -140,7 +140,7 @@ FinanceCap-tw/
 │   │   ├── page.tsx                 # Arb Terminal (:8767)
 │   │   ├── market/page.tsx          # Market Watch (:8766)
 │   │   ├── strategy/page.tsx        # Strategy Sim & Backtester (:8768)
-│   │   ├── architecture/page.tsx    # Interactive Architecture View
+│   │   ├── guide/page.tsx           # Metrics Guide & Calculator
 │   │   ├── login/page.tsx           # Brokerage Login Demo
 │   │   └── api/market-seed/route.ts # Cached TWSE + TAIFEX EOD Proxy
 │   ├── components/                  # AppShell, CandlestickChart, HoldButton, Modals

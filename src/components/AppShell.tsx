@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Activity, BarChart3, Check, ChevronDown, Cpu, GitBranch, LogIn, Moon, Shield, Sun } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Check, ChevronDown, Cpu, LogIn, Moon, Shield, Sun } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 import { t } from "@/lib/i18n";
 import { SecurityModal } from "./SecurityModal";
@@ -116,11 +116,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const navItems = [
-    { href: "/", label: text.navArb, shortLabel: lang === "zh" ? "套利" : "Arb", port: "8767", icon: BarChart3 },
-    { href: "/market", label: text.navMarket, shortLabel: lang === "zh" ? "看盤" : "Watch", port: "8766", icon: Activity },
-    { href: "/strategy", label: text.navStrategy, shortLabel: lang === "zh" ? "策略" : "Sim", port: "8768", icon: Cpu },
-    { href: "/architecture", label: text.navArch, shortLabel: lang === "zh" ? "架構" : "Flow", port: "SPEC", icon: GitBranch },
-    { href: "/login", label: lang === "zh" ? "登入" : "Login", shortLabel: lang === "zh" ? "登入" : "Login", port: "DEMO", icon: LogIn },
+    { href: "/", label: text.navArb, shortLabel: lang === "zh" ? "套利" : "Arb", icon: BarChart3 },
+    { href: "/market", label: text.navMarket, shortLabel: lang === "zh" ? "看盤" : "Watch", icon: Activity },
+    { href: "/strategy", label: text.navStrategy, shortLabel: lang === "zh" ? "策略" : "Sim", icon: Cpu },
+    { href: "/guide", label: lang === "zh" ? "指標說明" : "Guide", shortLabel: lang === "zh" ? "說明" : "Guide", icon: BookOpen },
+    { href: "/login", label: lang === "zh" ? "登入" : "Login", shortLabel: lang === "zh" ? "登入" : "Login", icon: LogIn },
   ];
 
   return (
@@ -283,9 +283,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     style={{ color: active ? "var(--fg)" : "var(--fg-muted)" }}
                   >
                     <span>{item.label}</span>
-                    <span className="num text-[10px]" style={{ color: "var(--fg-subtle)" }}>
-                      {item.port}
-                    </span>
                     {active && (
                       <motion.span
                         layoutId="activeNavUnderline"
@@ -300,7 +297,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="hidden md:flex items-center gap-4 text-[11px] num" style={{ color: "var(--fg-subtle)" }}>
-              <span>{text.feedLabel}: SIM-ENGINE</span>
               <span>{text.settlement}: 2027-01-20</span>
             </div>
           </div>

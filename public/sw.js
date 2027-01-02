@@ -1,5 +1,5 @@
-const CACHE_NAME = "financecap-shell-v1";
-const PRECACHE_URLS = ["/", "/market", "/strategy", "/architecture", "/login"];
+const CACHE_NAME = "financecap-shell-v2";
+const PRECACHE_URLS = ["/", "/market", "/strategy", "/guide", "/login"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
